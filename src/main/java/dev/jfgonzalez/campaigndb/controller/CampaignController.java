@@ -32,6 +32,7 @@ import dev.jfgonzalez.campaigndb.repository.ItemRepository;
 import dev.jfgonzalez.campaigndb.repository.PlayerRepository;
 import dev.jfgonzalez.campaigndb.repository.ResourceRepository;
 import dev.jfgonzalez.campaigndb.repository.WikiArticleRepository;
+import dev.jfgonzalez.campaigndb.servicio.AuditLogService;
 
 
 
@@ -52,6 +53,7 @@ public class CampaignController {
     private final FeatureRepository featureRepository;
     private final ItemRepository itemRepository;
     private final WikiArticleRepository wikiArticleRepository;
+    private final AuditLogService auditLogService;
 
     public CampaignController(
         CampaignRepository campaignRepository,
@@ -60,7 +62,8 @@ public class CampaignController {
         ResourceRepository resourceRepository,
         FeatureRepository featureRepository,
         ItemRepository itemRepository,
-        WikiArticleRepository wikiArticleRepository
+        WikiArticleRepository wikiArticleRepository,
+        AuditLogService auditLogService
     ) {
          this.campaignRepository = campaignRepository;
          this.playerRepository = playerRepository;
@@ -69,6 +72,7 @@ public class CampaignController {
          this.featureRepository = featureRepository;
          this.itemRepository = itemRepository;
          this.wikiArticleRepository = wikiArticleRepository;
+         this.auditLogService = auditLogService;
     }
 
     @GetMapping
@@ -105,6 +109,7 @@ public class CampaignController {
         campaign.setOwner(playerRepository.findById(dto.ownerId()).orElseThrow());
         campaign.setProperties(new HashMap<>());
         campaignRepository.save(campaign);
+        auditLogService.log("CREATE", "Campaign", campaign.getId().toString(), "Campaña creada: " + campaign.getName());
         return CAMPAIGN_PATH;
     }
 
@@ -136,6 +141,7 @@ public class CampaignController {
         campaign.setSecondsPlayed(dto.secondsPlayed());
         campaign.setOwner(playerRepository.findById(dto.ownerId()).orElseThrow());
         campaignRepository.save(campaign);
+        auditLogService.log("UPDATE", "Campaign", campaign.getId().toString(), "Campaña modificada: " + campaign.getName());
         return "redirect:/campaign/" + dto.id() + "/details";
     }
     
@@ -157,7 +163,9 @@ public class CampaignController {
         items.forEach(i -> i.setCampaign(null));
         List<WikiArticle> wikiArticles = wikiArticleRepository.findByCampaignId(id);
         wikiArticles.forEach(wa -> wa.setCampaign(null));
+        String campaignName = campaignRepository.findById(id).map(c -> c.getName()).orElse("Desconocida");
         campaignRepository.deleteById(id);
+        auditLogService.log("DELETE", "Campaign", id.toString(), "Campaña eliminada: " + campaignName);
         redirectAttributes.addAttribute("pageNumber", pageNumber);
         redirectAttributes.addAttribute("pageSize", pageSize);
         return CAMPAIGN_PATH;

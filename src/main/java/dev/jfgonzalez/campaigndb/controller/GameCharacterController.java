@@ -17,6 +17,7 @@ import dev.jfgonzalez.campaigndb.model.Player;
 import dev.jfgonzalez.campaigndb.repository.CampaignRepository;
 import dev.jfgonzalez.campaigndb.repository.GameCharacterRepository;
 import dev.jfgonzalez.campaigndb.repository.PlayerRepository;
+import dev.jfgonzalez.campaigndb.servicio.AuditLogService;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,15 +43,18 @@ public class GameCharacterController {
     private final GameCharacterRepository gameCharacterRepository;
     private final CampaignRepository campaignRepository;
     private final PlayerRepository playerRepository;
+    private final AuditLogService auditLogService;
 
     public GameCharacterController(
         GameCharacterRepository gameCharacterRepository,
         CampaignRepository campaignRepository,
-        PlayerRepository playerRepository
+        PlayerRepository playerRepository,
+        AuditLogService auditLogService
     ){
         this.gameCharacterRepository = gameCharacterRepository;
         this.campaignRepository = campaignRepository;
         this.playerRepository = playerRepository;
+        this.auditLogService = auditLogService;
     }
 
     @GetMapping
@@ -97,6 +101,7 @@ public class GameCharacterController {
         gameCharacter.setOwner(dto.ownerId() != null ? playerRepository.findById(dto.ownerId()).orElseThrow() : null);
         gameCharacter.setProperties(new HashMap<>());
         gameCharacterRepository.save(gameCharacter);
+        auditLogService.log("CREATE", "GameCharacter", gameCharacter.getId().toString(), "Personaje creado: " + gameCharacter.getName());
         return GAME_CHARACTER_PATH;
     }
 
@@ -131,7 +136,8 @@ public class GameCharacterController {
         gameCharacter.setAvatarUrl(dto.avatarUrl() != null ? dto.avatarUrl().trim() : "");
         gameCharacter.setCampaign(dto.campaignId() != null ? campaignRepository.findById(dto.campaignId()).orElseThrow() : null);
         gameCharacter.setOwner(dto.ownerId() != null ? playerRepository.findById(dto.ownerId()).orElseThrow() : null);
-        gameCharacterRepository.save(gameCharacter);        
+        gameCharacterRepository.save(gameCharacter);
+        auditLogService.log("UPDATE", "GameCharacter", gameCharacter.getId().toString(), "Personaje modificado: " + gameCharacter.getName());
         return GAME_CHARACTER_PATH + "/" + dto.id() + DETAILS_PATH;
     }
     
@@ -148,6 +154,7 @@ public class GameCharacterController {
         UUID campaignId = gameCharacter.getCampaign() != null ? gameCharacter.getCampaign().getId() : null;
         
         gameCharacterRepository.delete(gameCharacter);
+        auditLogService.log("DELETE", "GameCharacter", gameCharacter.getId().toString(), "Personaje eliminado: " + gameCharacter.getName());
 
         if ("campaign".equals(redirectTo) && campaignId != null) {
             return CAMPAIGN_PATH + "/" + campaignId + DETAILS_PATH;
@@ -174,8 +181,13 @@ public class GameCharacterController {
         UUID campaignId = null;
         if (gameCharacter.getCampaign() != null) {
             campaignId = gameCharacter.getCampaign().getId();
+            String campaignName = gameCharacter.getCampaign().getName();
             gameCharacter.setCampaign(null);
             gameCharacterRepository.save(gameCharacter);
+            auditLogService.log(
+                "UPDATE", "GameCharacter", gameCharacter.getId().toString(),
+                "Personaje desasignado de la campaña '" + campaignName + "': " + gameCharacter.getName()
+            );
         }
         if (redirectTo.equals(GAME_CHARACTER_ATTR)) return GAME_CHARACTER_PATH + "/" + id + DETAILS_PATH;
         return campaignId != null ? CAMPAIGN_PATH + "/" + campaignId + DETAILS_PATH : GAME_CHARACTER_PATH;
@@ -191,6 +203,10 @@ public class GameCharacterController {
         Campaign campaign = campaignRepository.findById(campaignId).orElseThrow();
         gameCharacter.setCampaign(campaign);
         gameCharacterRepository.save(gameCharacter);
+        auditLogService.log(
+            "UPDATE", "GameCharacter", gameCharacter.getId().toString(),
+            "Personaje asignado a la campaña '" + campaign.getName() + "': " + gameCharacter.getName()
+        );
         if (redirectTo.equals(GAME_CHARACTER_ATTR)) return GAME_CHARACTER_PATH + "/" + gameCharacterId + DETAILS_PATH;
         return CAMPAIGN_PATH + "/" + campaignId + DETAILS_PATH;
     }

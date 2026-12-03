@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL" crossorigin="anonymous"></script>
+    <title>Estadísticas</title>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <main class="container mt-4">
+        <h1 class="mb-4">Estadísticas</h1>
+
+        <!-- Resumen General -->
+        <section class="mb-5">
+            <h2 class="h4 mb-3">Resumen General</h2>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h3 class="card-title h6 text-body-secondary">Total de Campañas</h3>
+                            <p class="display-5 fw-bold mb-0" th:text="${totalCampaigns}">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h3 class="card-title h6 text-body-secondary">Total de Personajes</h3>
+                            <p class="display-5 fw-bold mb-0" th:text="${totalGameCharacters}">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <h3 class="card-title h6 text-body-secondary">Total de Jugadores</h3>
+                            <p class="display-5 fw-bold mb-0" th:text="${totalPlayers}">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Campañas por Estado -->
+        <section class="mb-5">
+            <h2 class="h4 mb-3">Campañas por Estado</h2>
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card border-secondary h-100">
+                        <div class="card-body text-center">
+                            <span class="badge bg-secondary mb-2">WIP</span>
+                            <h3 class="h6">En desarrollo</h3>
+                            <p class="fs-2 fw-semibold mb-0" th:text="${wipCount}">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card border-success h-100">
+                        <div class="card-body text-center">
+                            <span class="badge bg-success mb-2">ACTIVE</span>
+                            <h3 class="h6">Activas</h3>
+                            <p class="fs-2 fw-semibold mb-0" th:text="${activeCount}">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card border-warning h-100">
+                        <div class="card-body text-center">
+                            <span class="badge bg-warning text-dark mb-2">ONHOLD</span>
+                            <h3 class="h6">Pausadas</h3>
+                            <p class="fs-2 fw-semibold mb-0" th:text="${onHoldCount}">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card border-primary h-100">
+                        <div class="card-body text-center">
+                            <span class="badge bg-primary mb-2">FINISHED</span>
+                            <h3 class="h6">Terminadas</h3>
+                            <p class="fs-2 fw-semibold mb-0" th:text="${finishedCount}">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Top 10 Campañas por Tiempo Jugado -->
+        <section class="mb-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h4 mb-0">Top 10 Campañas por Tiempo Jugado</h2>
+                <form th:action="@{/stats}" method="get" class="d-flex align-items-center gap-2" th:if="${!#lists.isEmpty(gameSystems)}">
+                    <label for="gameSystem" class="form-label mb-0 text-nowrap">Sistema:</label>
+                    <select class="form-select" id="gameSystem" name="gameSystem" onchange="this.form.submit()">
+                        <option th:each="gs : ${gameSystems}"
+                                th:value="${gs}"
+                                th:text="${gs}"
+                                th:selected="${gs == selectedSystem}"></option>
+                    </select>
+                </form>
+            </div>
+
+            <p class="text-body-secondary fst-italic" th:if="${#lists.isEmpty(topCampaigns)}">
+                No hay campañas registradas para mostrar el ranking.
+            </p>
+
+            <div class="table-responsive" th:unless="${#lists.isEmpty(topCampaigns)}">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Campaña</th>
+                            <th>Estado</th>
+                            <th>Propietario</th>
+                            <th>Tiempo jugado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c, iterStat : ${topCampaigns}">
+                            <td class="fw-bold" th:text="${iterStat.count}">1</td>
+                            <td>
+                                <a class="theme-inverse underline-offset-2 underline-20 hover:underline-100"
+                                   th:text="${c.name}"
+                                   th:href="@{/campaign/{id}/details(id=${c.id})}"></a>
+                            </td>
+                            <td th:text="${c.status}"></td>
+                            <td th:text="${c.owner != null ? c.owner.name : '-'}"></td>
+                            <td th:text="${(c.secondsPlayed / 3600) + 'h ' + ((c.secondsPlayed % 3600) / 60) + 'm'}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

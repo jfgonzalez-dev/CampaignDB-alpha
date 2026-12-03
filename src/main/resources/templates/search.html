@@ -9,60 +9,211 @@
 </head>
 <body>
     <div th:replace="~{fragments/navbar :: navbar}"></div>
-    <main>
-        <h1 class="m-2">Buscador Avanzado</h1>
+    <main class="container mt-4">
+        <h1 class="mb-3">Buscador Avanzado</h1>
+
         <section id="filters">
-            <ul class="nav nav-tabs ms-2" id="entity" role="tablist">
+            <ul class="nav nav-tabs" id="entityTabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="campaign-tab" data-bs-toggle="tab" data-bs-target="#campaign-tab-pane" type="button" role="tab" aria-controls="campaign-tab-pane" aria-selected="true">Campañas</button>
+                    <button class="nav-link"
+                            th:classappend="${entity == 'campaign'} ? 'active'"
+                            id="campaign-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#campaign-tab-pane"
+                            type="button"
+                            role="tab"
+                            aria-controls="campaign-tab-pane"
+                            th:aria-selected="${entity == 'campaign'}">
+                        Campañas
+                    </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="game-character-tab" data-bs-toggle="tab" data-bs-target="#game-character-tab-pane" type="button" role="tab" aria-controls="game-character-tab-pane" aria-selected="false">Personajes</button>
+                    <button class="nav-link"
+                            th:classappend="${entity == 'gameCharacter'} ? 'active'"
+                            id="game-character-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#game-character-tab-pane"
+                            type="button"
+                            role="tab"
+                            aria-controls="game-character-tab-pane"
+                            th:aria-selected="${entity == 'gameCharacter'}">
+                        Personajes
+                    </button>
                 </li>
             </ul>
-            <div class="tab-content p-4" id="entityContent">
-                <div class="tab-pane show active" id="campaign-tab-pane" role="tabpanel" aria-labelledby="campaign-tab" tabindex="0">
+
+            <div class="tab-content border border-top-0 rounded-bottom p-4" id="entityContent">
+                <!-- Pestaña: Campañas -->
+                <div class="tab-pane fade"
+                     th:classappend="${entity == 'campaign'} ? 'show active'"
+                     id="campaign-tab-pane"
+                     role="tabpanel"
+                     aria-labelledby="campaign-tab"
+                     tabindex="0">
                     <form th:action="@{/search}" method="get">
                         <input type="hidden" name="entity" value="campaign">
-                        <div class="mb-3">
-                            <label class="form-label" for="name">Nombre:</label>
-                            <input class="form-control" type="text" name="name">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="campaignName">Nombre:</label>
+                                <input class="form-control" id="campaignName" type="text" name="name" th:value="${param.name}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="gameSystem">Sistema:</label>
+                                <select class="form-select" id="gameSystem" name="gameSystem">
+                                    <option value="">Todos</option>
+                                    <option th:each="gs : ${gameSystems}"
+                                            th:value="${gs}"
+                                            th:text="${gs}"
+                                            th:selected="${param.gameSystem != null and param.gameSystem[0] == gs}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="status">Estado:</label>
+                                <select class="form-select" id="status" name="status">
+                                    <option value="">Todos</option>
+                                    <option value="WIP" th:selected="${param.status != null and param.status[0] == 'WIP'}">En desarrollo</option>
+                                    <option value="ACTIVE" th:selected="${param.status != null and param.status[0] == 'ACTIVE'}">Activa</option>
+                                    <option value="ONHOLD" th:selected="${param.status != null and param.status[0] == 'ONHOLD'}">Pausada</option>
+                                    <option value="FINISHED" th:selected="${param.status != null and param.status[0] == 'FINISHED'}">Terminada</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="ownerId">Propietario:</label>
+                                <select class="form-select" id="ownerId" name="ownerId">
+                                    <option value="">Todos los propietarios</option>
+                                    <option th:each="p : ${allPlayers}"
+                                            th:value="${p.id}"
+                                            th:text="${p.name}"
+                                            th:selected="${param.ownerId != null and param.ownerId[0] == p.id.toString()}"></option>
+                                </select>
+                            </div>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label" for="gameSystem">Sistema:</label>
-                            <select class="form-select" name="gameSystem">
-                                <option value="">Todos</option>
-                                <option th:each="gs : ${gameSystems}" th:value="${gs}" th:text="${gs}"></option>
-                            </select>
+                        <div class="mt-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary theme-accent">Buscar</button>
+                            <a th:href="@{/search(entity='campaign')}" class="btn btn-outline-secondary">Limpiar</a>
                         </div>
-                        <div class="mt-3">
-                            <label class="form-label" for="status">Estado:</label>
-                            <select class="form-select" name="status">
-                                <option value="">Todos</option>
-                                <option value="WIP">En desarrollo</option>
-                                <option value="ACTIVE">Activa</option>
-                                <option value="ONHOLD">Pausada</option>
-                                <option value="FINISHED">Terminada</option>
-                            </select>
-                        </div>
-                        <div class="mt-3">
-                            <label class="form-label" for="ownerId">Propietario:</label>
-                            <select class="form-select" name="ownerId">
-                                <option value="">Todos los propietarios</option>
-                                <option th:each="p : ${allPlayers}" th:value="${p.id}" th:text="${p.name}"></option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-primary mt-3">Buscar</button>
                     </form>
                 </div>
-                <div class="tab-pane" id="game-character-tab-pane" role="tabpanel" aria-labelledby="game-character-tab" tabindex="0">
-                    <form th:action="@{/search}" method="get"></form>
-                    <input type="hidden" name="entity" value="gameCharacter">
+
+                <!-- Pestaña: Personajes -->
+                <div class="tab-pane fade"
+                     th:classappend="${entity == 'gameCharacter'} ? 'show active'"
+                     id="game-character-tab-pane"
+                     role="tabpanel"
+                     aria-labelledby="game-character-tab"
+                     tabindex="0">
+                    <form th:action="@{/search}" method="get">
+                        <input type="hidden" name="entity" value="gameCharacter">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="characterName">Nombre:</label>
+                                <input class="form-control" id="characterName" type="text" name="name" th:value="${param.name}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campaignId">Campaña:</label>
+                                <select class="form-select" id="campaignId" name="campaignId">
+                                    <option value="">Todas las campañas</option>
+                                    <option th:each="c : ${allCampaigns}"
+                                            th:value="${c.id}"
+                                            th:text="${c.name}"
+                                            th:selected="${param.campaignId != null and param.campaignId[0] == c.id.toString()}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="level">Nivel:</label>
+                                <div class="input-group">
+                                    <select class="form-select" name="comparator" aria-label="Comparador de nivel" style="max-width: 140px;">
+                                        <option value="" th:selected="${param.comparator == null or param.comparator[0] == ''}">Cualquiera</option>
+                                        <option value="EQ" th:selected="${param.comparator != null and param.comparator[0] == 'EQ'}">Igual (=)</option>
+                                        <option value="GT" th:selected="${param.comparator != null and param.comparator[0] == 'GT'}">Mayor (&gt;)</option>
+                                        <option value="LT" th:selected="${param.comparator != null and param.comparator[0] == 'LT'}">Menor (&lt;)</option>
+                                    </select>
+                                    <input class="form-control" id="level" type="number" min="0" name="level" placeholder="Ej. 5"
+                                           th:value="${param.level != null and param.level[0] != '-1' ? param.level[0] : ''}">
+                                </div>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="pcOnly" name="pcOnly" value="true"
+                                           th:checked="${param.pcOnly != null and param.pcOnly[0] == 'true'}">
+                                    <label class="form-check-label" for="pcOnly">Solo Personajes Jugadores (PJ)</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary theme-accent">Buscar</button>
+                            <a th:href="@{/search(entity='gameCharacter')}" class="btn btn-outline-secondary">Limpiar</a>
+                        </div>
+                    </form>
                 </div>
             </div>
         </section>
-        <section id="output">
 
+        <!-- Resultados -->
+        <section id="output" class="mt-4">
+            <!-- Resultados: Campañas -->
+            <div th:if="${entity == 'campaign' and campaigns != null}">
+                <h2>Resultados de Campañas (<span th:text="${campaigns.totalElements}">0</span>)</h2>
+                <p class="text-body-secondary fst-italic mt-2" th:if="${campaigns.empty}">No se encontraron campañas con esos filtros.</p>
+                <table class="table table-striped" th:unless="${campaigns.empty}">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Sistema</th>
+                            <th>Estado</th>
+                            <th>Tiempo de campaña</th>
+                            <th>Propietario</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${campaigns.content}">
+                            <td>
+                                <a class="theme-inverse underline-offset-2 underline-20 hover:underline-100"
+                                   th:text="${c.name}"
+                                   th:href="@{/campaign/{id}/details(id=${c.id})}"></a>
+                            </td>
+                            <td th:text="${c.gameSystem}"></td>
+                            <td th:text="${c.status}"></td>
+                            <td th:text="${c.secondsPlayed}"></td>
+                            <td th:text="${c.owner != null ? c.owner.name : '-'}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Resultados: Personajes -->
+            <div th:if="${entity == 'gameCharacter' and gameCharacters != null}">
+                <h2>Resultados de Personajes (<span th:text="${gameCharacters.totalElements}">0</span>)</h2>
+                <p class="text-body-secondary fst-italic mt-2" th:if="${gameCharacters.empty}">No se encontraron personajes con esos filtros.</p>
+                <table class="table table-striped" th:unless="${gameCharacters.empty}">
+                    <thead>
+                        <tr>
+                            <th>Avatar</th>
+                            <th>Nombre</th>
+                            <th>Trasfondo</th>
+                            <th>Nivel</th>
+                            <th>Tipo</th>
+                            <th>Propietario</th>
+                            <th>Campaña</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="gc : ${gameCharacters.content}">
+                            <td><th:block th:replace="~{fragments/avatar :: avatar(${gc.avatarUrl}, ${gc.name}, 40)}"></th:block></td>
+                            <td>
+                                <a class="theme-inverse underline-offset-2 underline-20 hover:underline-100"
+                                   th:text="${gc.name}"
+                                   th:href="@{/gameCharacter/{id}/details(id=${gc.id})}"></a>
+                            </td>
+                            <td th:text="${gc.background}"></td>
+                            <td th:text="${gc.level}"></td>
+                            <td th:text="${gc.pc ? 'PJ' : 'PNJ'}"></td>
+                            <td th:text="${gc.owner != null ? gc.owner.name : 'Huérfano'}"></td>
+                            <td th:text="${gc.campaign != null ? gc.campaign.name : '-'}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
     </main>
 </body>

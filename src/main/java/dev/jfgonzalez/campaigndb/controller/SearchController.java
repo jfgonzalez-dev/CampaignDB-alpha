@@ -8,8 +8,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import dev.jfgonzalez.campaigndb.model.Campaign;
@@ -19,8 +19,7 @@ import dev.jfgonzalez.campaigndb.repository.CampaignRepository;
 import dev.jfgonzalez.campaigndb.repository.GameCharacterRepository;
 import dev.jfgonzalez.campaigndb.repository.PlayerRepository;
 
-
-@Controller 
+@Controller
 @RequestMapping("/search")
 public class SearchController {
     private static final String CAMPAIGNS_ATTR = "campaigns";
@@ -29,8 +28,8 @@ public class SearchController {
     private final CampaignRepository campaignRepository;
     private final GameCharacterRepository gameCharacterRepository;
     private final PlayerRepository playerRepository;
-    
-    public SearchController (
+
+    public SearchController(
         CampaignRepository campaignRepository,
         GameCharacterRepository gameCharacterRepository,
         PlayerRepository playerRepository
@@ -44,7 +43,7 @@ public class SearchController {
     public String searchByName(
         @RequestParam(defaultValue = "campaign") String entity,
         @RequestParam(defaultValue = "0") int pageNumber,
-        @RequestParam(defaultValue = "10") int pageSize, 
+        @RequestParam(defaultValue = "10") int pageSize,
         @RequestParam(defaultValue = "") String name,
         @RequestParam(defaultValue = "") String gameSystem,
         @RequestParam(defaultValue = "") String status,
@@ -52,27 +51,24 @@ public class SearchController {
         @RequestParam(required = false) UUID campaignId,
         @RequestParam(defaultValue = "false") boolean pcOnly,
         @RequestParam(defaultValue = "") String comparator,
-        @RequestParam(defaultValue = "-1") Integer level,
+        @RequestParam(required = false) Integer level,
         Model model
     ) {
-        if (entity.equals("campaign")) {
+        if ("campaign".equals(entity)) {
             searchCampaigns(pageNumber, pageSize, model, name, gameSystem, status, ownerId);
-
-            
-        } else if (entity.equals("gameCharacter")) {
-            Page<GameCharacter> gameCharacters = gameCharacterRepository.findByNameContainsIgnoreCase(name, PageRequest.of(pageNumber, pageSize));    
-            model.addAttribute(GAME_CHARACTERS_ATTR,gameCharacters);
+        } else if ("gameCharacter".equals(entity)) {
+            searchGameCharacters(pageNumber, pageSize, model, name, campaignId, pcOnly, comparator, level);
         }
+
         model.addAttribute("allPlayers", playerRepository.findAll());
         model.addAttribute("allCampaigns", campaignRepository.findAll());
         model.addAttribute("gameSystems", fetchGameSystems());
-        
         model.addAttribute("entity", entity);
         return "search";
     }
 
     private List<String> fetchGameSystems() {
-        return campaignRepository.findAll().stream().map(c -> c.getGameSystem()).distinct().toList();
+        return campaignRepository.findAll().stream().map(Campaign::getGameSystem).distinct().toList();
     }
 
     private <T> Page<T> toPage(List<T> list, int pageNumber, int pageSize) {
@@ -81,74 +77,121 @@ public class SearchController {
         return new PageImpl<>(list.subList(start, end), PageRequest.of(pageNumber, pageSize), list.size());
     }
 
-    private List<Campaign> filterByName(List<Campaign> list, String name) {
-        return list.stream().filter(c -> c.getName() != null && c.getName().toLowerCase().contains(name.toLowerCase())).toList();
+    private List<Campaign> filterCampaignsByName(List<Campaign> list, String name) {
+        return list.stream()
+            .filter(c -> c.getName() != null && c.getName().toLowerCase().contains(name.toLowerCase()))
+            .toList();
     }
-    
+
     private List<Campaign> filterByGameSystem(List<Campaign> list, String gameSystem) {
-        return list.stream().filter(c -> c.getGameSystem().equalsIgnoreCase(gameSystem)).toList();
+        return list.stream()
+            .filter(c -> c.getGameSystem() != null && c.getGameSystem().equalsIgnoreCase(gameSystem))
+            .toList();
     }
 
-    private void searchCampaigns(int pageNumber, int pageSize, Model model, String name, String gameSystem, String status, UUID ownerId) {
+    private void searchCampaigns(
+        int pageNumber,
+        int pageSize,
+        Model model,
+        String name,
+        String gameSystem,
+        String status,
+        UUID ownerId
+    ) {
         List<Campaign> campaigns;
-        if (ownerId != null) { // 0001
-            campaigns = campaignRepository.findByOwnerIdOrderByStatus(ownerId); // 0001
-            if (!status.isBlank()) { // 0011
+        if (ownerId != null) {
+            campaigns = campaignRepository.findByOwnerIdOrderByStatus(ownerId);
+            if (!status.isBlank()) {
                 Player owner = playerRepository.findById(ownerId).orElseThrow();
-                campaigns = campaignRepository.findByOwnerAndStatusContainsIgnoreCase(owner, status); // 0011
-                if (!gameSystem.isBlank()) { // 0111
-                    campaigns = filterByGameSystem(campaigns, gameSystem); // 0111
-                    if (!name.isBlank()) { // 1111
-                        campaigns = filterByName(campaigns, name); // 1111
-                    }
-                } else {
-                    if (!name.isBlank()) { // 1011
-                        campaigns = filterByName(campaigns, name); // 1011
-                    }
+                campaigns = campaignRepository.findByOwnerAndStatusContainsIgnoreCase(owner, status);
+                if (!gameSystem.isBlank()) {
+                    campaigns = filterByGameSystem(campaigns, gameSystem);
+                }
+                if (!name.isBlank()) {
+                    campaigns = filterCampaignsByName(campaigns, name);
                 }
             } else {
-                if (!gameSystem.isBlank()) { // 0101
-                    campaigns = filterByGameSystem(campaigns, gameSystem); // 0101
-                    if (!name.isBlank()) { // 1101
-                        campaigns = filterByName(campaigns, name); // 1101
-                    }
-                } else { // 0001
-                    if (!name.isBlank()) { // 1001
-                        campaigns = filterByName(campaigns, name);
-                    }
+                if (!gameSystem.isBlank()) {
+                    campaigns = filterByGameSystem(campaigns, gameSystem);
+                }
+                if (!name.isBlank()) {
+                    campaigns = filterCampaignsByName(campaigns, name);
                 }
             }
-
         } else {
-            if (!status.isBlank()) { // 0010
-                campaigns = campaignRepository.findByStatusIgnoreCase(status); // 0010
-                if (!gameSystem.isBlank()) { // 0110
-                    campaigns = campaignRepository.findByGameSystemIgnoreCaseAndStatusContainsIgnoreCase(gameSystem, status); // 0110
-                    if (!name.isBlank()) { // 1110
-                        campaigns = filterByName(campaigns, name); // 1110
-                    }
-                } else {
-                    if (!name.isBlank()) { // 1010
-                        campaigns = filterByName(campaigns, name); // 1010
-                    }
+            if (!status.isBlank()) {
+                campaigns = campaignRepository.findByStatusIgnoreCase(status);
+                if (!gameSystem.isBlank()) {
+                    campaigns = campaignRepository.findByGameSystemIgnoreCaseAndStatusContainsIgnoreCase(gameSystem, status);
+                }
+                if (!name.isBlank()) {
+                    campaigns = filterCampaignsByName(campaigns, name);
                 }
             } else {
-                if (!gameSystem.isBlank()) { // 0100
-                    campaigns = filterByGameSystem(campaignRepository.findAll(), gameSystem); // 0100
-                    if (!name.isBlank()) { // 1100
-                        campaigns = filterByGameSystem(campaignRepository.findByNameContainsIgnoreCase(name), gameSystem);
-                    }
+                if (!gameSystem.isBlank()) {
+                    campaigns = filterByGameSystem(
+                        name.isBlank() ? campaignRepository.findAll() : campaignRepository.findByNameContainsIgnoreCase(name),
+                        gameSystem
+                    );
                 } else {
-                    if (!name.isBlank()) { // 1000
-                        campaigns = campaignRepository.findByNameContainsIgnoreCase(name);
-                    } else {
-                        campaigns = campaignRepository.findAll(); // 0000
-                    }
+                    campaigns = name.isBlank()
+                        ? campaignRepository.findAll()
+                        : campaignRepository.findByNameContainsIgnoreCase(name);
                 }
             }
-
         }
 
         model.addAttribute(CAMPAIGNS_ATTR, toPage(campaigns, pageNumber, pageSize));
-    }    
+    }
+
+    private void searchGameCharacters(
+        int pageNumber,
+        int pageSize,
+        Model model,
+        String name,
+        UUID campaignId,
+        boolean pcOnly,
+        String comparator,
+        Integer level
+    ) {
+        List<GameCharacter> characters;
+
+        if (campaignId != null && !comparator.isBlank() && level != null) {
+            characters = gameCharacterRepository.findByCampaignIdCompareTo(campaignId, comparator, level);
+        } else if (campaignId != null && pcOnly) {
+            characters = gameCharacterRepository.findByCampaignIdAndPcTrue(campaignId);
+        } else if (!name.isBlank()) {
+            characters = gameCharacterRepository.findByNameContainsIgnoreCase(name, PageRequest.of(0, Integer.MAX_VALUE)).getContent();
+        } else {
+            characters = gameCharacterRepository.findAll();
+        }
+
+        if (campaignId != null) {
+            characters = characters.stream()
+                .filter(gc -> gc.getCampaign() != null && gc.getCampaign().getId().equals(campaignId))
+                .toList();
+        }
+        if (pcOnly) {
+            characters = characters.stream()
+                .filter(GameCharacter::isPc)
+                .toList();
+        }
+        if (!comparator.isBlank() && level != null) {
+            characters = characters.stream()
+                .filter(gc -> switch (comparator) {
+                    case "EQ" -> gc.getLevel() == level;
+                    case "GT" -> gc.getLevel() > level;
+                    case "LT" -> gc.getLevel() < level;
+                    default -> true;
+                })
+                .toList();
+        }
+        if (!name.isBlank()) {
+            characters = characters.stream()
+                .filter(gc -> gc.getName() != null && gc.getName().toLowerCase().contains(name.toLowerCase()))
+                .toList();
+        }
+
+        model.addAttribute(GAME_CHARACTERS_ATTR, toPage(characters, pageNumber, pageSize));
+    }
 }

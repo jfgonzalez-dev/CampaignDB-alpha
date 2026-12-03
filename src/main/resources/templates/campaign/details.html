@@ -26,10 +26,17 @@
                     <th:block th:replace="~{fragments/icons :: edit}"></th:block>
                     <span class="ms-1">Editar</span>
                 </a>
-                <a th:href="@{/campaign/{id}/delete(id=*{id})}" class="btn btn-text theme-danger" onclick="return confirm('¿Eliminar esta campaña?')">
-                    <th:block th:replace="~{fragments/icons :: delete}">
-                    </th:block><span class="ms-1">Eliminar</span>
-                </a>
+                <button type="button"
+                        class="btn btn-text theme-danger"
+                        title="Eliminar"
+                        data-bs-toggle="dialog"
+                        data-bs-target="#deleteConfirmModal"
+                        th:attr="data-delete-url=@{/campaign/{id}/delete(id=*{id})},
+                                data-entity-label='la campaña',
+                                data-entity-name=*{name}">
+                    <th:block th:replace="~{fragments/icons :: delete}"></th:block>
+                    <span class="ms-1">Eliminar</span>
+                </button>
             </div>
         </section>
         <section id="characters" class="mt-5">
@@ -78,7 +85,16 @@
                             <div class="d-flex flex-nowrap align-items-center gap-1 justify-content-end">
                                 <a th:href="@{/gameCharacter/{id}/deassignCampaign(id=${gc.id})}" class="btn btn-text theme-accent" title="Desasignar"><th:block th:replace="~{fragments/icons :: deassign}"></th:block></a>
                                 <a th:href="@{/gameCharacter/{id}/edit(id=${gc.id})}" class="btn btn-text theme-warning" title="Editar"><th:block th:replace="~{fragments/icons :: edit}"></th:block></a>
-                                <a th:href="@{/gameCharacter/{id}/delete(id=${gc.id}, redirectTo='campaign')}" class="btn btn-text theme-danger" title="Eliminar" onclick="return confirm('¿Eliminar este personaje?')"><th:block th:replace="~{fragments/icons :: delete}"></th:block></a>
+                                <button type="button"
+                                        class="btn btn-text theme-danger"
+                                        title="Eliminar"
+                                        data-bs-toggle="dialog"
+                                        data-bs-target="#deleteConfirmModal"
+                                        th:attr="data-delete-url=@{/gameCharacter/{id}/delete(id=${gc.id}, redirectTo='campaign')},
+                                                data-entity-label='el personaje',
+                                                data-entity-name=${gc.name}">
+                                    <th:block th:replace="~{fragments/icons :: delete}"></th:block>
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -86,5 +102,6 @@
             </table>
         </section>
     </main>
+    <div th:replace="~{fragments/deleteModal :: deleteModal}"></div>
 </body>
 </html>

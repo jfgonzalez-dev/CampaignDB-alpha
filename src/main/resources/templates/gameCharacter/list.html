@@ -48,11 +48,19 @@
                                 class="btn btn-text theme-warning" title="Editar">
                                 <th:block th:replace="~{fragments/icons :: edit}"></th:block>
                             </a>
-                            <a th:href="@{/gameCharacter/{id}/delete(id=${gc.id}, pageNumber=${gameCharacters.number}, pageSize=${gameCharacters.size})}"
-                                class="btn btn-text theme-danger" title="Eliminar"
-                                onclick="return confirm('¿Eliminar este personaje?')">
+                            <button type="button"
+                                    class="btn btn-text theme-danger"
+                                    title="Eliminar"
+                                    data-bs-toggle="dialog"
+                                    data-bs-target="#deleteConfirmModal"
+                                    th:attr="data-delete-url=@{/gameCharacter/{id}/delete(
+                                                    id=${gc.id},
+                                                    pageNumber=${gameCharacters.number},
+                                                    pageSize=${gameCharacters.size})},
+                                            data-entity-label='el personaje',
+                                            data-entity-name=${gc.name}">
                                 <th:block th:replace="~{fragments/icons :: delete}"></th:block>
-                            </a>
+                            </button>
                         </div>
                     </td>
                 </tr>
@@ -74,5 +82,6 @@
             </ul>
         </nav>
     </main>
+    <div th:replace="~{fragments/deleteModal :: deleteModal}"></div>
 </body>
 </html>

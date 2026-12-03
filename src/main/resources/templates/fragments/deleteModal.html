@@ -1,0 +1,48 @@
+<div th:fragment="deleteModal">
+    <dialog class="dialog"
+            id="deleteConfirmModal"
+            aria-labelledby="deleteConfirmModalLabel">
+        <div class="dialog-header">
+            <h5 class="dialog-title" id="deleteConfirmModalLabel">
+                Confirmar eliminación
+            </h5>
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="dialog"
+                    aria-label="Cerrar"></button>
+        </div>
+
+        <div class="dialog-body">
+            <p id="deleteConfirmMessage" class="mb-0"></p>
+        </div>
+
+        <div class="dialog-footer">
+            <button type="button"
+                    class="btn btn-solid theme-secondary"
+                    data-bs-dismiss="dialog"
+                    autofocus>
+                Cancelar
+            </button>
+            <a id="confirmDeleteBtn" class="btn btn-solid theme-danger" href="#">
+                Eliminar
+            </a>
+        </div>
+    </dialog>
+
+    <script>
+        document.getElementById("deleteConfirmModal")
+            .addEventListener("show.bs.dialog", function (event) {
+                const trigger = event.relatedTarget;
+                if (!trigger) return;
+
+                const entityLabel = trigger.getAttribute("data-entity-label") || "este elemento";
+                const entityName = trigger.getAttribute("data-entity-name") || "";
+                const deleteUrl = trigger.getAttribute("data-delete-url") || "#";
+
+                document.getElementById("deleteConfirmMessage").textContent =
+                    `¿Seguro que deseas eliminar ${entityLabel} "${entityName}"? Esta acción no se puede deshacer.`;
+
+                document.getElementById("confirmDeleteBtn").setAttribute("href", deleteUrl);
+            });
+    </script>
+</div>

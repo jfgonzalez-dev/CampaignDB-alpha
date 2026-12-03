@@ -35,10 +35,19 @@
                             <a th:href="@{/campaign/{id}/edit(id=${c.id})}" class="btn btn-text theme-warning" title="Editar">
                                 <th:block th:replace="~{fragments/icons :: edit}"></th:block>
                             </a>
-                            <a th:href="@{/campaign/{id}/delete(id=${c.id}, pageNumber=${campaigns.number}, pageSize=${campaigns.size})}"
-                               class="btn btn-text theme-danger" title="Eliminar" onclick="return confirm('¿Eliminar esta campaña?')">
+                            <button type="button"
+                                    class="btn btn-text theme-danger"
+                                    title="Eliminar"
+                                    data-bs-toggle="dialog"
+                                    data-bs-target="#deleteConfirmModal"
+                                    th:attr="data-delete-url=@{/campaign/{id}/delete(
+                                                    id=${c.id},
+                                                    pageNumber=${campaigns.number},
+                                                    pageSize=${campaigns.size})},
+                                            data-entity-label='la campaña',
+                                            data-entity-name=${c.name}">
                                 <th:block th:replace="~{fragments/icons :: delete}"></th:block>
-                            </a>
+                            </button>
                         </div>
                     </td>
                 </tr>
@@ -60,5 +69,6 @@
             </ul>
         </nav>
     </main>
+    <div th:replace="~{fragments/deleteModal :: deleteModal}"></div>
 </body>
 </html>

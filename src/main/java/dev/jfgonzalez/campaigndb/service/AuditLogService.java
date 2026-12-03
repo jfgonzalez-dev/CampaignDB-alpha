@@ -1,4 +1,4 @@
-package dev.jfgonzalez.campaigndb.servicio;
+package dev.jfgonzalez.campaigndb.service;
 
 import org.springframework.stereotype.Service;
 

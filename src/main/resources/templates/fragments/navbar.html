@@ -33,5 +33,20 @@
                 placeholder="Buscar campaña" aria-label="Buscar">
             <button class="btn btn-outline-secondary" type="submit">Buscar</button>
         </form>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-2">
+                <a class="btn btn-outline-primary btn-sm" th:href="@{/profile}">
+                    <span sec:authentication="principal.attributes['name']">Mi Perfil</span>
+                </a>
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
+                </form>
+            </div>
+            <div sec:authorize="isAnonymous()">
+                <a class="btn btn-primary btn-sm" th:href="@{/oauth2/authorization/google}">
+                    Iniciar sesión con Google
+                </a>
+            </div>
+        </div>
     </div>
 </nav>

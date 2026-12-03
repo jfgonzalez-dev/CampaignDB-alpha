@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL" crossorigin="anonymous"></script>
+    <title>Mi Perfil</title>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <main class="container mt-4">
+        <h1 class="mb-4">Perfil de Usuario</h1>
+
+        <div class="card mb-4">
+            <div class="card-body d-flex flex-wrap align-items-center gap-4">
+                <img th:if="${picture != null}"
+                     th:src="${picture}"
+                     alt="Foto de perfil"
+                     width="80"
+                     height="80"
+                     class="rounded-circle object-fit-cover">
+                <div>
+                    <h2 class="h4 mb-1" th:text="${player != null ? player.name : attributes['name']}">Usuario</h2>
+                    <p class="text-body-secondary mb-1" th:text="${email}">correo@ejemplo.com</p>
+                    <span class="badge"
+                          th:classappend="${player != null and player.admin} ? 'bg-primary' : 'bg-secondary'"
+                          th:text="${player != null and player.admin} ? 'Administrador' : 'Jugador'">Jugador</span>
+                </div>
+            </div>
+        </div>
+
+        <section th:if="${player != null}" class="mb-4">
+            <h2 class="h5 mb-3">Campañas Propietarias</h2>
+            <p class="text-body-secondary fst-italic" th:if="${#lists.isEmpty(player.ownedCampaigns)}">
+                No tienes campañas asignadas como propietario.
+            </p>
+            <ul class="list-group" th:unless="${#lists.isEmpty(player.ownedCampaigns)}">
+                <li class="list-group-item d-flex justify-content-between align-items-center"
+                    th:each="c : ${player.ownedCampaigns}">
+                    <a th:href="@{/campaign/{id}/details(id=${c.id})}" th:text="${c.name}">Campaña</a>
+                    <span class="badge bg-light text-dark border" th:text="${c.status}">ESTADO</span>
+                </li>
+            </ul>
+        </section>
+
+        <section th:if="${player != null}" class="mb-4">
+            <h2 class="h5 mb-3">Mis Personajes</h2>
+            <p class="text-body-secondary fst-italic" th:if="${#lists.isEmpty(player.gameCharacters)}">
+                No tienes personajes asociados.
+            </p>
+            <ul class="list-group" th:unless="${#lists.isEmpty(player.gameCharacters)}">
+                <li class="list-group-item d-flex justify-content-between align-items-center"
+                    th:each="gc : ${player.gameCharacters}">
+                    <a th:href="@{/gameCharacter/{id}/details(id=${gc.id})}" th:text="${gc.name}">Personaje</a>
+                    <span class="badge bg-light text-dark border" th:text="'Nivel ' + ${gc.level}">Nivel 1</span>
+                </li>
+            </ul>
+        </section>
+    </main>
+</body>
+</html>

@@ -17,7 +17,7 @@ import dev.jfgonzalez.campaigndb.model.Player;
 import dev.jfgonzalez.campaigndb.repository.CampaignRepository;
 import dev.jfgonzalez.campaigndb.repository.GameCharacterRepository;
 import dev.jfgonzalez.campaigndb.repository.PlayerRepository;
-import dev.jfgonzalez.campaigndb.servicio.AuditLogService;
+import dev.jfgonzalez.campaigndb.service.AuditLogService;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;

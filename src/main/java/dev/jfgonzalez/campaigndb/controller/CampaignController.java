@@ -32,7 +32,7 @@ import dev.jfgonzalez.campaigndb.repository.ItemRepository;
 import dev.jfgonzalez.campaigndb.repository.PlayerRepository;
 import dev.jfgonzalez.campaigndb.repository.ResourceRepository;
 import dev.jfgonzalez.campaigndb.repository.WikiArticleRepository;
-import dev.jfgonzalez.campaigndb.servicio.AuditLogService;
+import dev.jfgonzalez.campaigndb.service.AuditLogService;
 
 
 
